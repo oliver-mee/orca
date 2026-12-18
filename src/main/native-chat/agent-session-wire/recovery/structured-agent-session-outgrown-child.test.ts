@@ -116,6 +116,7 @@ async function retire(
     working: race.activeTurn === true,
     activeTurn: race.activeTurn === true,
     actionablePrompt: false,
+    goalContinues: false,
     newestTurnCompletedAt: undefined
   }
   await retireOutgrownStructuredAgentSessionChild('s1', session, {
