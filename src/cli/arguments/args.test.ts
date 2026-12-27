@@ -16,7 +16,9 @@ describe('parseArgs', () => {
 
     expect(resolveHelpPath(parse(['sheets', 'create', '-h']))).toEqual(['sheets', 'create'])
     expect(resolveHelpPath(parse(['sheets', 'create', '--h']))).toEqual(['sheets', 'create'])
-    expect(parse(['sheets', 'create', '--', '-h']).flags.get('title')).toBe('-h')
+    const literal = parse(['sheets', 'create', '--', '-h'])
+    expect(resolveHelpPath(literal)).toBeNull()
+    expect(() => validateCommandAndFlags(COMMAND_SPECS, literal)).toThrow('Unknown flag --')
     expect(parse(['sheets', 'create', '--title=-h']).flags.get('title')).toBe('-h')
   })
 

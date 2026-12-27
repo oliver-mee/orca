@@ -3,7 +3,7 @@
 // bot-orchestration-eval-grading.test.ts runs each against deliberately wrong traces.
 import { z } from 'zod'
 import { isQuietBotResult } from '../../shared/bot-quiet-result'
-import { normalizeCommandPositionals, parseArgs } from '../arguments/args'
+import { normalizeCommandPositionals, parseArgs, resolveHelpPath } from '../arguments/args'
 import { specPaths } from '../discovery/command-spec'
 import { COMMAND_SPECS } from '../specs'
 import type { EvalRecordedWrite, EvalTurnOutcome } from './bot-orchestration-eval-conversation'
@@ -158,10 +158,14 @@ const COMMAND_PATHS = COMMAND_SPECS.flatMap((spec) => specPaths(spec))
 
 /** What a `slack find --search` names, as the CLI itself reads argv. */
 function searchTarget(argv: string[]): string | undefined {
-  const { commandPath, flags } = normalizeCommandPositionals(
+  const parsed = normalizeCommandPositionals(
     COMMAND_SPECS,
     parseArgs(argv, COMMAND_PATHS, COMMAND_SPECS)
   )
+  if (resolveHelpPath(parsed) !== null) {
+    return undefined
+  }
+  const { commandPath, flags } = parsed
   // With no place given, the CLI searches the --workspace one (slack.ts).
   const place = flags.get('query') ?? flags.get('workspace')
   return commandPath.join(' ') === 'slack find' && flags.has('search') && typeof place === 'string'

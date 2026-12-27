@@ -13,7 +13,6 @@ import {
 export type ParsedArgs = {
   commandPath: string[]
   flags: Map<string, string | boolean>
-  literalStart?: number
   positionalFlagConflicts?: string[]
   invalidHelpOperand?: boolean
 }
@@ -84,13 +83,12 @@ export function parseArgs(
   const commandPath: string[] = []
   const flagEntries: [string, string | boolean][] = []
   const commandIndex = findCliCommandIndex(argv, commandPaths ?? [])
-  let literalStart: number | undefined
 
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i]
     if (token === '--') {
-      literalStart = commandPath.length
-      commandPath.push(...argv.slice(i + 1))
+      // Parsed commands still reject this delimiter; raw entry points handle their own argv.
+      flagEntries.push(['', true])
       break
     }
     if ((token === '-h' || token === '--h') && !isMcpExec(commandPath)) {
@@ -149,7 +147,7 @@ export function parseArgs(
       flags.delete(name)
     }
   }
-  return { commandPath, flags, ...(literalStart === undefined ? {} : { literalStart }) }
+  return { commandPath, flags }
 }
 
 export function resolveHelpPath(parsed: ParsedArgs): string[] | null {
@@ -225,7 +223,6 @@ export function normalizeCommandPositionals(specs: CommandSpec[], parsed: Parsed
         !isMcpExec(spec.path) &&
         positionalArgs.length === 1 &&
         (positional === 'id' || positional.endsWith('-id')) &&
-        (parsed.literalStart === undefined || base.length < parsed.literalStart) &&
         values.length === 1 &&
         values[0] === 'help'
       // Record ambiguity here; validation reports it through the CLI error formatter.
